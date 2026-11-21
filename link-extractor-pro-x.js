@@ -15,8 +15,8 @@ byURL.set(u,x);items.unshift(x);if(items.length>MAX){const old=items.pop();byURL
 const css=`*{box-sizing:border-box}#float{position:fixed;top:12px;left:12px;width:54px;height:54px;border-radius:16px;background:#101827;border:1px solid #20d6a0;color:#20e6ae;display:grid;place-items:center;font-size:23px;cursor:move;pointer-events:auto;box-shadow:0 5px 25px #0009;touch-action:none;user-select:none}#panel{position:fixed;top:76px;left:12px;width:min(900px,calc(100vw - 24px));height:min(690px,calc(100vh - 90px));min-width:300px;min-height:280px;max-width:calc(100vw - 10px);max-height:calc(100vh - 10px);background:#0b1120;color:#e5edf8;border:1px solid #263c54;border-radius:13px;box-shadow:0 15px 60px #000b;display:flex;flex-direction:column;overflow:hidden;resize:both;pointer-events:auto;font:13px Arial,sans-serif}#head{height:48px;min-height:48px;background:#111d30;border-bottom:1px solid #293b52;display:flex;align-items:center;justify-content:space-between;padding:0 12px;cursor:move;touch-action:none;user-select:none}.brand{font-size:15px;font-weight:800;color:#38e4b0}.btn{background:#17273a;color:#dce9f7;border:1px solid #344b63;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px}.btn:hover{background:#23405a}.close{background:#702d3c}#tools{display:flex;gap:7px;padding:9px;flex-wrap:wrap;background:#0d1727;border-bottom:1px solid #293b52}input,select{background:#101c2d;border:1px solid #354a63;color:#e8f0fa;border-radius:6px;padding:8px;min-width:0}#search{flex:1;min-width:120px}#stats{display:flex;gap:14px;padding:9px 12px;color:#91a7bd;border-bottom:1px solid #26384e;flex-wrap:wrap;font-size:11px}#body{display:flex;flex:1;min-height:0}#list{width:53%;min-width:120px;overflow:auto;border-right:1px solid #26384e}#detail{flex:1;min-width:0;overflow:auto;padding:12px}.item{padding:10px;border-bottom:1px solid #1d3045;cursor:pointer;overflow:hidden}.item:hover,.item.active{background:#172a3e}.url{word-break:break-all;color:#8fe6cf;font-size:12px;line-height:1.5}.meta{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;color:#8da2b9;font-size:10px}.tag{background:#1d354a;color:#8cebcf;border-radius:4px;padding:3px 5px}.good{color:#55dfa0}.bad{color:#ff7788}pre{white-space:pre-wrap;word-break:break-word;background:#080e18;padding:10px;border-radius:7px;max-height:360px;overflow:auto;color:#c5d7e8;font-size:11px}#preview{width:100%;height:300px;border:1px solid #344b63;border-radius:7px;background:white}h3{font-size:13px;color:#4ee5b4;margin:15px 0 7px}.small{font-size:11px;color:#92a5bb;word-break:break-all}#foot{padding:7px 12px;background:#101b2c;border-top:1px solid #293b52;color:#829ab2;font-size:10px}@media(max-width:550px){#panel{width:calc(100vw - 12px);height:calc(100vh - 82px);left:6px!important;top:76px!important}#list{width:45%}#detail{padding:8px}#tools{gap:5px}#head{padding:0 8px}}`;
 sh.innerHTML=`<style>${css}</style><div id="float" title="Arraste para mover • Clique para abrir">🔗</div><div id="panel"><div id="head"><span class="brand">◈ LINK EXTRACTOR PRO X</span><div><button class="btn" id="min">—</button> <button class="btn close" id="close">✕</button></div></div><div id="tools"><input id="search" placeholder="Pesquisar URL, domínio ou resposta..."><select id="type"><option value="">Todos os tipos</option></select><select id="method"><option value="">Todos os métodos</option><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>WS</option></select><button class="btn" id="copy">Copiar URLs</button><button class="btn" id="export">Exportar JSON</button><button class="btn" id="clear">Limpar</button></div><div id="stats"></div><div id="body"><div id="list"></div><div id="detail"><div class="small">Selecione uma URL para ver detalhes e resposta.</div></div></div><div id="foot">Apenas esta aba • URLs únicas • Requisições monitoradas após iniciar o favorito</div></div>`;
 const $=id=>sh.getElementById(id),panel=$('panel'),float=$('float');
-const setPanel=v=>{state.panel=v;panel.style.display=v?'flex':'none'};
-$('close').onclick=()=>setPanel(false);$('min').onclick=()=>setPanel(false);float.addEventListener('click',()=>setPanel(!state.panel));
+const setPanel=v=>{state.panel=!!v;panel.style.display=state.panel?'flex':'none';float.style.display='grid'};
+$('close').onclick=e=>{e.stopPropagation();setPanel(false)};$('min').onclick=e=>{e.stopPropagation();setPanel(false)};
 $('search').oninput=e=>{state.filter=e.target.value.toLowerCase();render()};
 $('type').onchange=e=>{state.type=e.target.value;render()};$('method').onchange=e=>{state.method=e.target.value;render()};
 $('clear').onclick=()=>{items.length=0;byURL.clear();state.selected=null;render()};
@@ -46,8 +46,33 @@ if(W.XMLHttpRequest){const p=W.XMLHttpRequest.prototype,oo=p.open,os=p.send;p.op
 if(W.WebSocket){const O=W.WebSocket;W.WebSocket=new Proxy(O,{construct(t,a){const ws=Reflect.construct(t,a),item=add(a[0],'WebSocket','WS','Conectando');ws.addEventListener('open',()=>{item.status='Conectado';render()});ws.addEventListener('message',e=>{item.response=('Mensagem recebida: '+(typeof e.data==='string'?e.data:'[dados binários]')).slice(0,50000);render()});ws.addEventListener('close',()=>{item.status='Conexão encerrada';render()});ws.addEventListener('error',()=>{item.status='Erro';render()});return ws}})}
 if(W.EventSource){const O=W.EventSource;W.EventSource=new Proxy(O,{construct(t,a){const es=Reflect.construct(t,a),item=add(a[0],'EventSource','GET','Conectando');es.addEventListener('open',()=>{item.status='Conectado';render()});es.addEventListener('message',e=>{item.response=('Evento recebido: '+e.data).slice(0,50000);render()});es.addEventListener('error',()=>{item.status='Conexão interrompida';render()});return es}})}
 if(navigator.sendBeacon){const old=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,data){add(u,'Beacon','POST','Enviado',data instanceof Blob?'Dados binários':String(data||'').slice(0,1000));return old(u,data)}}
-function drag(el,handle){let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;down=true;handle.setPointerCapture(e.pointerId)});handle.addEventListener('pointermove',e=>{if(!down||!handle.hasPointerCapture(e.pointerId))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,ox+dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-el.offsetHeight,oy+dy))+'px'}});handle.addEventListener('pointerup',()=>{down=false;if(el===float&&moved)state.justDragged=true;setTimeout(()=>state.justDragged=false,150)})}
-float.onclick=()=>{if(!state.justDragged)setPanel(!state.panel)};drag(float,float);drag(panel,$('head'));
+function drag(el,handle,onlyHandle=false){
+ let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+ handle.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  if(onlyHandle && e.target!==handle && !e.target.classList.contains('brand'))return;
+  const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;down=true;
+  try{handle.setPointerCapture(e.pointerId)}catch{}
+ });
+ handle.addEventListener('pointermove',e=>{
+  if(!down)return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+  if(moved){
+   el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,ox+dx))+'px';
+   el.style.top=Math.max(0,Math.min(innerHeight-el.offsetHeight,oy+dy))+'px';
+   if(el===float)el.dataset.moved='1';
+  }
+ });
+ const stop=()=>{down=false;if(el===float && moved){state.justDragged=true;setTimeout(()=>{state.justDragged=false;delete float.dataset.moved},250)}};
+ handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+}
+float.addEventListener('click',e=>{
+ if(state.justDragged || float.dataset.moved){e.preventDefault();e.stopPropagation();return}
+ setPanel(!state.panel);
+});
+drag(float,float);
+drag(panel,$('head'),true);
 const observer=new MutationObserver(()=>scan());observer.observe(D.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','href','action','data-src']});const timer=setInterval(scan,3000);
 W.__LEXPRO={toggle:()=>setPanel(!state.panel),close:()=>{observer.disconnect();clearInterval(timer);root.remove();delete W.__LEXPRO}};
 render();
